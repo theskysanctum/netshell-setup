@@ -1,0 +1,15 @@
+{
+  "name": "netshell-setup",
+  "version": "0.1.0",
+  "private": true,
+  "description": "NetShell Setup: first-run folders, emulator detection and wiring",
+  "main": "main.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "electron .",
+    "smoke": "electron . --smoke"
+  },
+  "devDependencies": {
+    "electron": "^45.5.0"
+  }
+}

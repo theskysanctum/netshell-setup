@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'" />
+    <title>NetShell Setup</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="bar">
+      <div class="brand">
+        <span class="mark">N</span>
+        <div>
+          <h1>NetShell Setup</h1>
+          <p class="sub" id="core-line">Loading core…</p>
+        </div>
+      </div>
+      <button class="ghost" id="rescan">Rescan emulators</button>
+    </header>
+
+    <main>
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Folders</h2>
+          <p>One folder per platform under the ROM root. Every NetShell program reads these.</p>
+        </div>
+        <div class="row">
+          <label for="roms">ROMs</label>
+          <code id="roms">—</code>
+          <button class="ghost" data-pick="roms">Choose…</button>
+        </div>
+        <div class="row">
+          <label for="bios">BIOS</label>
+          <code id="bios">—</code>
+          <button class="ghost" data-pick="bios">Choose…</button>
+        </div>
+        <div class="actions">
+          <button class="primary" id="create-folders">Create platform folders</button>
+          <span class="hint" id="folders-hint"></span>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Emulators</h2>
+          <p>Detected on this machine. Anything installed elsewhere can be pointed at by hand.</p>
+        </div>
+        <ul class="emulators" id="emulators"></ul>
+        <div class="actions">
+          <button class="primary" id="wire">Wire BIOS folders</button>
+          <span class="hint" id="wire-hint"></span>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>RetroAchievements</h2>
+          <p>Applied to RetroArch, Dolphin and PCSX2. The token is used once and never saved.</p>
+        </div>
+        <form class="row form" id="achievements-form">
+          <label for="ra-user">Username</label>
+          <input id="ra-user" autocomplete="off" spellcheck="false" />
+          <input id="ra-token" type="password" placeholder="API token" autocomplete="off" />
+          <button class="primary" type="submit">Apply</button>
+        </form>
+        <p class="hint" id="ra-hint">Find the token on retroachievements.org under Settings → Keys.</p>
+      </section>
+
+      <section class="panel log-panel">
+        <div class="panel-head">
+          <h2>Activity</h2>
+        </div>
+        <ol class="log" id="log"></ol>
+      </section>
+    </main>
+
+    <script src="renderer.js"></script>
+  </body>
+</html>
