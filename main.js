@@ -21,6 +21,8 @@ const core = require('./vendor/netshell-core')
 const SMOKE = process.argv.includes('--smoke')
 const DEFAULT_ROOT = path.join(os.homedir(), 'NetShell')
 
+// The window is NetShell Config, but the app name stays as it was: it decides where the settings
+// live (AppData\Roaming\NetShell Setup), and moving it would orphan a machine's saved folders.
 app.setName('NetShell Setup')
 
 let mainWindow = null
@@ -171,7 +173,7 @@ function createWindow({ show = true } = {}) {
     minHeight: 620,
     show,
     backgroundColor: '#0a0a0a',
-    title: 'NetShell Setup',
+    title: 'NetShell Config',
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
