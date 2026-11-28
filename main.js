@@ -17,6 +17,7 @@ const os = require('node:os')
 const path = require('node:path')
 
 const core = require('./vendor/netshell-core')
+const paths = require('./paths')
 
 const SMOKE = process.argv.includes('--smoke')
 const DEFAULT_ROOT = path.join(os.homedir(), 'NetShell')
@@ -34,7 +35,6 @@ function settingsFile() {
 
 function defaultSettings() {
   return {
-    romsRoot: path.join(DEFAULT_ROOT, 'ROMs'),
     biosRoot: path.join(DEFAULT_ROOT, 'BIOS'),
     overrides: {},
     achievements: { username: '' },
@@ -42,33 +42,42 @@ function defaultSettings() {
 }
 
 function currentSettings() {
-  if (settings !== null) return settings
-
-  try {
-    const parsed = JSON.parse(fs.readFileSync(settingsFile(), 'utf8'))
-    const defaults = defaultSettings()
-    settings = {
-      ...defaults,
-      ...parsed,
-      overrides: { ...defaults.overrides, ...(parsed.overrides || {}) },
-      achievements: { ...defaults.achievements, ...(parsed.achievements || {}) },
+  if (settings === null) {
+    try {
+      const parsed = JSON.parse(fs.readFileSync(settingsFile(), 'utf8'))
+      const defaults = defaultSettings()
+      settings = {
+        ...defaults,
+        ...parsed,
+        overrides: { ...defaults.overrides, ...(parsed.overrides || {}) },
+        achievements: { ...defaults.achievements, ...(parsed.achievements || {}) },
+      }
+    } catch {
+      settings = defaultSettings()
     }
-  } catch {
-    settings = defaultSettings()
   }
 
-  return settings
+  // The games and emulators folders are the shell's shared settings, so the folders this app creates
+  // and the emulators it finds are the ones every other NetShell program uses.
+  const shared = paths.read()
+  return { ...settings, romsRoot: shared.romsRoot, emulatorsRoot: shared.emulatorsRoot }
 }
 
 function saveSettings(patch = {}) {
-  settings = { ...currentSettings(), ...patch }
+  // Only this app's own settings are stored here; the folders are the shell's.
+  const { romsRoot, emulatorsRoot, ...own } = { ...currentSettings(), ...patch }
+  settings = own
   fs.mkdirSync(path.dirname(settingsFile()), { recursive: true })
   fs.writeFileSync(settingsFile(), `${JSON.stringify(settings, null, 2)}\n`)
-  return settings
+  return currentSettings()
 }
 
 function detectedEmulators() {
-  return core.wiring.detectEmulators({ overrides: currentSettings().overrides })
+  // One level into the shared emulators folder, where NetShell Store installs.
+  return core.wiring.detectEmulators({
+    overrides: currentSettings().overrides,
+    extraRoots: paths.emulatorRoots(),
+  })
 }
 
 function buildState() {
@@ -113,7 +122,9 @@ function registerHandlers() {
     if (result.canceled || result.filePaths.length === 0) return buildState()
 
     const chosen = result.filePaths[0]
-    saveSettings(kind === 'bios' ? { biosRoot: chosen } : { romsRoot: chosen })
+    // The games folder is shared with every other NetShell program; the BIOS folder is this app's.
+    if (kind === 'bios') saveSettings({ biosRoot: chosen })
+    else paths.write({ romsRoot: chosen })
     return buildState()
   })
 
