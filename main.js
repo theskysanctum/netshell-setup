@@ -150,9 +150,11 @@ function registerHandlers() {
   })
 
   ipcMain.handle('setup:create-folders', () => {
-    const { romsRoot } = currentSettings()
-    core.platforms.ensureSlugFoldersExist(romsRoot)
-    return { romsRoot, count: core.platforms.all().length }
+    // The games folder and every drive pool: a collection spread over two drives needs the platform
+    // folders in both, or the games put in the second one have nowhere to go.
+    const roots = paths.romRoots()
+    for (const root of roots) core.platforms.ensureSlugFoldersExist(root)
+    return { roots, romsRoot: roots[0], count: core.platforms.all().length }
   })
 
   ipcMain.handle('setup:wire', () => {

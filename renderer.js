@@ -132,8 +132,10 @@ document.getElementById('create-folders').addEventListener('click', async (event
   const button = event.currentTarget
   await withBusy(button, async () => {
     const result = await api.createFolders()
-    elements.foldersHint.textContent = `${result.count} folders ready under ${result.romsRoot}`
-    log(`Platform folders created under ${result.romsRoot} (${result.count} platforms).`, 'good')
+    const roots = result.roots || [result.romsRoot]
+    const where = roots.length > 1 ? `${roots.length} game folders and pools` : roots[0]
+    elements.foldersHint.textContent = `${result.count} folders ready under ${where}`
+    log(`Platform folders created under ${where} (${result.count} platforms).`, 'good')
   })
 })
 
